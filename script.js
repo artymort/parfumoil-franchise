@@ -49,17 +49,95 @@ videoControl.addEventListener('click', () => {
   }
 });
 
-const galleryImage = document.querySelector('#gallery-main-image');
-const galleryCaption = document.querySelector('#gallery-caption');
-document.querySelectorAll('.gallery-thumb').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('.gallery-thumb').forEach(other => {
-    other.classList.toggle('is-active', other === button);
-    other.setAttribute('aria-pressed', String(other === button));
+const resultsPhotos = [
+  { src: './assets/original/original-16.jpg', alt: 'Действующий островок сети Parfum Oil' },
+  { src: './assets/original/original-18.jpg', alt: 'Действующий островок сети Parfum Oil' },
+  { src: './assets/original/original-27.jpeg', alt: 'Действующий островок сети Parfum Oil с витринами' },
+  { src: './assets/original/original-30.jpg', alt: 'Действующий островок сети Parfum Oil в торговом центре' },
+  { src: './assets/original/original-34.jpg', alt: 'Продавец у действующего островка сети Parfum Oil' },
+];
+resultsPhotos.forEach(photo => { const preload = new Image(); preload.src = photo.src; });
+const resultsTrack = document.querySelector('#results-v2-track');
+const resultsSlides = Array.from(resultsTrack.querySelectorAll('.results-v2-slide'));
+const resultsCityButtons = Array.from(document.querySelectorAll('[data-results-city]'));
+const resultsWindow = document.querySelector('.results-v2-window');
+const resultsImage = document.querySelector('#results-v2-image');
+const resultsCount = document.querySelector('#results-v2-count');
+const resultsPrev = document.querySelector('.results-v2-prev');
+const resultsNext = document.querySelector('.results-v2-next');
+let activeResultsCity = 0;
+let resultsAutoDirection = 1;
+let resultsAutoTimer = null;
+let resultsIsVisible = false;
+const resultsReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function selectResultsCity(index) {
+  activeResultsCity = Math.min(Math.max(index, 0), resultsSlides.length - 1);
+  const slideWidth = resultsSlides[0].getBoundingClientRect().width;
+  const offset = activeResultsCity * slideWidth;
+  resultsTrack.style.transform = `translateX(-${offset}px)`;
+  const photo = resultsPhotos[activeResultsCity];
+  resultsImage.src = photo.src;
+  resultsImage.alt = photo.alt;
+  resultsCityButtons.forEach((button, buttonIndex) => {
+    button.classList.toggle('is-active', buttonIndex === activeResultsCity);
+    button.setAttribute('aria-pressed', String(buttonIndex === activeResultsCity));
   });
-  galleryImage.src = button.dataset.image;
-  galleryImage.alt = button.dataset.alt;
-  galleryCaption.textContent = button.dataset.caption;
-}));
+  resultsCount.textContent = `${String(activeResultsCity + 1).padStart(2, '0')} / 05`;
+  resultsPrev.disabled = activeResultsCity === 0;
+  resultsNext.disabled = activeResultsCity === resultsSlides.length - 1;
+  const button = resultsCityButtons[activeResultsCity];
+  const strip = button.parentElement;
+  strip.scrollTo({ left: button.offsetLeft - strip.offsetLeft - 12, behavior: 'smooth' });
+}
+
+function scheduleResultsAuto() {
+  clearTimeout(resultsAutoTimer);
+  if (!resultsIsVisible || document.hidden || resultsReducedMotion.matches) return;
+  resultsAutoTimer = setTimeout(() => {
+    if (activeResultsCity === resultsSlides.length - 1) resultsAutoDirection = -1;
+    if (activeResultsCity === 0) resultsAutoDirection = 1;
+    selectResultsCity(activeResultsCity + resultsAutoDirection);
+    scheduleResultsAuto();
+  }, 6500);
+}
+
+function selectResultsCityManually(index) {
+  selectResultsCity(index);
+  scheduleResultsAuto();
+}
+
+selectResultsCity(0);
+resultsCityButtons.forEach((button, index) => button.addEventListener('click', () => selectResultsCityManually(index)));
+resultsPrev.addEventListener('click', () => selectResultsCityManually(activeResultsCity - 1));
+resultsNext.addEventListener('click', () => selectResultsCityManually(activeResultsCity + 1));
+resultsWindow.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+    event.preventDefault();
+    selectResultsCityManually(activeResultsCity + (event.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+let resultsPointerX = null;
+resultsWindow.addEventListener('pointerdown', event => { resultsPointerX = event.clientX; });
+resultsWindow.addEventListener('pointerup', event => {
+  if (resultsPointerX === null) return;
+  const distance = event.clientX - resultsPointerX;
+  if (Math.abs(distance) > 50) selectResultsCityManually(activeResultsCity + (distance < 0 ? 1 : -1));
+  resultsPointerX = null;
+});
+window.addEventListener('resize', () => selectResultsCity(activeResultsCity));
+document.addEventListener('visibilitychange', scheduleResultsAuto);
+resultsReducedMotion.addEventListener('change', scheduleResultsAuto);
+if ('IntersectionObserver' in window) {
+  const resultsObserver = new IntersectionObserver(entries => {
+    resultsIsVisible = entries[0].isIntersecting;
+    scheduleResultsAuto();
+  }, { threshold: 0.2 });
+  resultsObserver.observe(document.querySelector('#results'));
+} else {
+  resultsIsVisible = true;
+  scheduleResultsAuto();
+}
 
 document.querySelectorAll('.lead-form').forEach(form => {
   form.addEventListener('input', event => {

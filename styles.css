@@ -275,19 +275,24 @@ section:not(.hero){scroll-margin-top:84px}
 .network-legend-dot--closed{background:#f9dfe4}
 .network-button{font-size:16px;font-weight:500;min-width:230px}
 .network-map{min-width:0}
+@media(min-width:1200px){.network-map{width:calc(100% + clamp(140px,16vw,250px));margin-left:clamp(-120px,-8vw,-80px)}}
 .network-map-hint{display:none}
 .network-map-viewport{overflow-x:auto;scrollbar-color:var(--coral) #f5e9eb;scrollbar-width:thin}
 .network-map-viewport:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
 .network-map-canvas{position:relative;width:100%;min-width:850px;aspect-ratio:1600/690}
 .network-map-canvas img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.network-map-pins{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.network-map-leaders{fill:none;stroke:#682033;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.82}
+.network-map-points{fill:#fff;stroke:#682033;stroke-width:1.5}
 .network-map-label{position:absolute;z-index:1;border:1px solid rgba(89,19,32,.18);border-radius:100px;padding:7px 12px;background:var(--paper);color:var(--wine);box-shadow:0 7px 20px rgba(50,15,24,.12);font-family:Montserrat,Arial,sans-serif;font-size:16px;font-weight:500;line-height:1.2;white-space:nowrap}
-.network-map-label--moscow{left:19%;top:24%}
-.network-map-label--naro{left:12%;top:33%}
-.network-map-label--vladimir{left:29%;top:29%}
-.network-map-label--ryazan{left:29%;top:39%}
-.network-map-label--kazan{left:31%;top:48%}
-.network-map-label--astrakhan{left:25%;top:59%}
-.network-map-label--dagestan{left:27%;top:75%}
+.network-map-label--moscow{left:24.875%;top:25.8%}
+.network-map-label--naro{left:13.75%;top:24.1%}
+.network-map-label--vladimir{left:28.125%;top:33.9%}
+.network-map-label--ryazan{left:15%;top:38.8%}
+.network-map-label--kazan{left:29.188%;top:45.8%}
+.network-map-label--astrakhan{left:21.563%;top:55.1%}
+.network-map-label--makhachkala{left:8.75%;top:65.2%}
+@media(max-width:1200px){.network-map-label--naro{left:10%}.network-map-label--moscow{left:26%}.network-map-label--vladimir{top:36.5%}}
 @media(max-width:1050px){.network-layout{grid-template-columns:1fr;gap:35px}.network-copy h2{max-width:640px}.network-city-count{margin-bottom:30px}.network-legend{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
 @media(max-width:700px){.network{padding:80px 0}.network-copy h2,.network-city-count{font-size:clamp(38px,8.8vw,56px)}.network-city-count{margin-bottom:28px}.network-legend{grid-template-columns:1fr;gap:12px;margin-bottom:26px}.network-legend>div{font-size:16px}.network-map-hint{display:block;color:var(--wine);font-size:16px;font-weight:500;margin:0 0 14px}}
 
